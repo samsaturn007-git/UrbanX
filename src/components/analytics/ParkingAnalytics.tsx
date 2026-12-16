@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { ResponsiveLine } from "@nivo/line";
 import { ResponsiveBar } from "@nivo/bar";
-import { useCity } from "@/contexts/CityContext";
 
 interface ParkingData {
   current: {
@@ -25,7 +24,7 @@ interface ParkingData {
 }
 
 export function ParkingAnalytics() {
-  const [parkingData, setParkingData] = useState<ParkingData>({
+  const [parkingData] = useState<ParkingData>({
     current: {
       totalSpaces: 1000,
       occupiedSpaces: 750,
@@ -44,7 +43,6 @@ export function ParkingAnalytics() {
       { name: "Market Parking", totalSpaces: 100, occupiedSpaces: 45, occupancyRate: 45 }
     ]
   });
-  const { selectedCity } = useCity();
 
   return (
     <div className="space-y-6">

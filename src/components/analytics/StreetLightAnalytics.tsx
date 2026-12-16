@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { ResponsiveLine } from "@nivo/line";
 import { ResponsiveBar } from "@nivo/bar";
-import { useCity } from "@/contexts/CityContext";
 
 interface StreetLightData {
   current: {
@@ -31,7 +30,7 @@ interface StreetLightData {
 }
 
 export function StreetLightAnalytics() {
-  const [lightData, setLightData] = useState<StreetLightData>({
+  const [lightData] = useState<StreetLightData>({
     current: {
       totalLights: 1000,
       activeLights: 980,
@@ -57,7 +56,6 @@ export function StreetLightAnalytics() {
       { type: "Control System", count: 3 }
     ]
   });
-  const { selectedCity } = useCity();
 
   return (
     <div className="space-y-6">

@@ -34,12 +34,16 @@ npm ci
 npm run dev
 ```
 
-Open the address Vite prints. The links above assume port 5173. [Development mode](src/components/auth/ProtectedRoute.tsx) opens the dashboard directly. No registration is required. Initial loading can take a while because the browser trains the air quality predictor on startup.
+Open the address Vite prints. The links above assume port 5173. [Development mode](src/components/auth/ProtectedRoute.tsx) opens the dashboard directly. No registration is required.
 
 ## Data and implementation
 
 - **Interface** · React 18, TypeScript, React Router and Tailwind CSS. [CityContext](src/contexts/CityContext.tsx) holds the selected area.
 - **Charts** · [Analytics panels](src/components/analytics/) use Nivo. Traffic, parking and alert values include generated examples.
-- **Air quality** · The [AQI service](src/services/aqi.ts) requests station data and falls back to sample readings. The [TensorFlow.js predictor](src/services/ml/aqi_predictor.ts) trains on generated history.
+- **Air quality** · The [AQI service](src/services/aqi.ts) uses sample readings by default. To request station data, set a browser-safe `VITE_WAQI_TOKEN` in `.env.local`. Vite exposes this value to visitors. Set `VITE_ENABLE_AQI_MODEL=true` to train the [experimental predictor](src/services/ml/aqi_predictor.ts) on generated history. Restart Vite after changes.
 
-Use this as a dashboard prototype. The map depends on external Google Maps services. If the heatmap fails to load, open Analytics or Alerts directly. Both views work independently of the map.
+## District maps
+
+[Map View](http://localhost:5173/map) uses Leaflet and OpenStreetMap tiles. The dashboard shows three sample locations per district and the full maps show five. Hover over a circle to read its sample intensity. The selected area appears first. If tiles are unavailable, the location list stays visible with a retry button.
+
+![Borivali and Thane with sample crowd intensity circles over OpenStreetMap](docs/screenshots/map.png)

@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { MetricCard } from "@/components/metrics/MetricCard";
 import { ResponsiveBar, BarDatum } from '@nivo/bar';
 import { ResponsivePie } from '@nivo/pie';
-import { Lightbulb, Car, Wind, Activity } from 'lucide-react';
+import { Lightbulb, Car, Activity } from 'lucide-react';
 import { DashboardMapView } from '@/components/analytics/DashboardMapView';
 import { fetchEnvironmentalData, getAqiCategory } from '@/services/aqi';
 import { useCity } from '@/contexts/CityContext';
@@ -35,8 +35,8 @@ export function DashboardPage() {
   const { selectedCity } = useCity();
   const [activeTab, setActiveTab] = useState("DAY");
   const [aqiData, setAqiData] = useState<AqiDataPoint[]>([]);
-  const [environmentalData, setEnvironmentalData] = useState<any>(null);
-  const [parkingData, setParkingData] = useState<any>(null);
+  const [environmentalData, setEnvironmentalData] = useState<Awaited<ReturnType<typeof fetchEnvironmentalData>> | null>(null);
+  const [parkingData, setParkingData] = useState<{ id: string; value: number; color: string }[] | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -189,7 +189,7 @@ export function DashboardPage() {
               labelSkipWidth={12}
               labelSkipHeight={12}
               role="application"
-              tooltip={({ id, value, color }: TooltipProps) => (
+              tooltip={({ value, color }: TooltipProps) => (
                 <div
                   style={{
                     padding: 12,
@@ -245,7 +245,7 @@ export function DashboardPage() {
           </div>
         </Card>
 
-        {/* Live Traffic Map */}
+        {/* District maps */}
         <DashboardMapView />
       </div>
 

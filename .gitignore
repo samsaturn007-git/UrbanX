@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# TypeScript project build outputs
+*.tsbuildinfo
+/vite.config.js
+/vite.config.d.ts

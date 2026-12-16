@@ -1,7 +1,7 @@
 import axios from 'axios';
-import { initializeAQIPredictor, predictAQI, type AQIPrediction } from './ml/aqi_predictor';
+import type { AQIPrediction } from './ml/aqi_predictor';
 
-const API_KEY = 'REDACTED';
+const API_KEY = import.meta.env.VITE_WAQI_TOKEN;
 const BASE_URL = 'https://api.waqi.info/feed';
 
 const LOCATIONS = ["thane", "kalyan", "andheri", "borivali", "virar", "dadar", "khargar"] as const;
@@ -165,15 +165,17 @@ const fetchLocationAQI = async (location: string): Promise<WAQIResponse['data']>
   const normalizedLocation = normalizeLocation(location);
   
   try {
-    const response = await axios.get<WAQIResponse>(`${BASE_URL}/${normalizedLocation}/?token=${API_KEY}`);
+    if (!API_KEY) return { ...LOCATION_MOCK_DATA[normalizedLocation], time: { s: new Date().toISOString() } };
+    const response = await axios.get<WAQIResponse>(`${BASE_URL}/${normalizedLocation}/`, {
+      params: { token: API_KEY }, timeout: 5000
+    });
     
     if (response.data.status !== 'ok') {
       throw new Error(`Failed to fetch data for ${location}`);
     }
 
     return response.data.data;
-  } catch (error) {
-    console.error(`Using mock data for ${location}:`, error);
+  } catch {
     return {
       ...LOCATION_MOCK_DATA[normalizedLocation],
       time: { s: new Date().toISOString() }
@@ -213,17 +215,16 @@ const generateHistoricalAQIData = (baseAQI: number): number[] => {
   return data;
 };
 
-// Initialize predictors for each location
-const initializePredictors = async () => {
-  for (const location of LOCATIONS) {
-    const baseAQI = LOCATION_MOCK_DATA[location].aqi;
-    const historicalData = generateHistoricalAQIData(baseAQI);
-    await initializeAQIPredictor(historicalData);
-  }
-};
-
-// Initialize on module load
-initializePredictors().catch(console.error);
+// Training is expensive. Only load TensorFlow for an explicitly enabled forecast.
+let model: Promise<typeof import('./ml/aqi_predictor')> | undefined;
+async function forecast(samples: number[]) {
+  if (import.meta.env.VITE_ENABLE_AQI_MODEL !== 'true') return undefined;
+  model ??= import('./ml/aqi_predictor').then(async module => {
+    await module.initializeAQIPredictor(generateHistoricalAQIData(100));
+    return module;
+  });
+  return (await model).predictAQI(samples);
+}
 
 // Generate realistic historical data patterns
 const generateHistoricalData = () => {
@@ -346,7 +347,7 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
 
     // Get AQI prediction
     const recentData = timeRangeAverages.daily.map(d => d.averageAqi);
-    const prediction = await predictAQI(recentData);
+    const prediction = await forecast(recentData).catch(() => undefined);
 
     // Fetch data for all locations for averages
     const locationData = await Promise.all(

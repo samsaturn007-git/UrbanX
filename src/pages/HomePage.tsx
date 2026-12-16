@@ -29,7 +29,8 @@ export function HomePage() {
             key={index}
             title={metric.title}
             value={metric.value}
-            status={metric.status}
+            icon={null}
+            subtitle={metric.status.label}
           />
         ))}
       </div>

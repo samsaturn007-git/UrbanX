@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { ResponsiveLine } from "@nivo/line";
 import { ResponsiveBar } from "@nivo/bar";
-import { useCity } from "@/contexts/CityContext";
 
 interface SecurityData {
   current: {
@@ -30,7 +29,7 @@ interface SecurityData {
 }
 
 export function SecurityAnalytics() {
-  const [securityData, setSecurityData] = useState<SecurityData>({
+  const [securityData] = useState<SecurityData>({
     current: {
       activeAlerts: 5,
       activeCameras: 120,
@@ -55,7 +54,6 @@ export function SecurityAnalytics() {
       { type: "Emergency", count: 2 }
     ]
   });
-  const { selectedCity } = useCity();
 
   return (
     <div className="space-y-6">

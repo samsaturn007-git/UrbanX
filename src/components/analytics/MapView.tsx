@@ -1,141 +1,111 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
 import { Card } from '@/components/ui/card';
-import { Line } from 'react-chartjs-2';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-} from 'chart.js';
-
-// Register ChartJS components
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend
-);
-
-declare global {
-  interface Window {
-    google: any;
-    initMap: () => void;
-  }
-}
+import { useCity } from '@/contexts/CityContext';
 
 const cityData = {
   Borivali: {
     center: { lat: 19.2335, lng: 72.8474 },
     heatmapData: [
-      { lat: 19.2335, lng: 72.8474, weight: 0.9 }, // Station Area
-      { lat: 19.2310, lng: 72.8460, weight: 0.7 }, // Market Complex
-      { lat: 19.2360, lng: 72.8490, weight: 0.5 }, // Residential Area
-      { lat: 19.2320, lng: 72.8440, weight: 0.8 }, // Shopping District
-      { lat: 19.2380, lng: 72.8450, weight: 0.6 }  // Business Hub
+      { lat: 19.2335, lng: 72.8474, weight: 0.9, label: 'Station Area' },
+      { lat: 19.2310, lng: 72.8460, weight: 0.7, label: 'Market Complex' },
+      { lat: 19.2360, lng: 72.8490, weight: 0.5, label: 'Residential Area' },
+      { lat: 19.2320, lng: 72.8440, weight: 0.8, label: 'Shopping District' },
+      { lat: 19.2380, lng: 72.8450, weight: 0.6, label: 'Business Hub' }
     ]
   },
   Thane: {
     center: { lat: 19.2183, lng: 72.9780 },
     heatmapData: [
-      { lat: 19.2183, lng: 72.9780, weight: 0.8 }, // Lake City Mall
-      { lat: 19.2150, lng: 72.9760, weight: 0.9 }, // Station Complex
-      { lat: 19.2200, lng: 72.9800, weight: 0.7 }, // Business District
-      { lat: 19.2170, lng: 72.9740, weight: 0.6 }, // Market Area
-      { lat: 19.2220, lng: 72.9770, weight: 0.5 }  // Residential Zone
+      { lat: 19.2183, lng: 72.9780, weight: 0.8, label: 'Lake City Mall' },
+      { lat: 19.2150, lng: 72.9760, weight: 0.9, label: 'Station Complex' },
+      { lat: 19.2200, lng: 72.9800, weight: 0.7, label: 'Business District' },
+      { lat: 19.2170, lng: 72.9740, weight: 0.6, label: 'Market Area' },
+      { lat: 19.2220, lng: 72.9770, weight: 0.5, label: 'Residential Zone' }
     ]
   },
   Kalyan: {
     center: { lat: 19.2403, lng: 73.1305 },
     heatmapData: [
-      { lat: 19.2403, lng: 73.1305, weight: 0.8 }, // Kalyan Station
-      { lat: 19.2350, lng: 73.1290, weight: 0.6 }, // Market Area
-      { lat: 19.2420, lng: 73.1320, weight: 0.7 }, // Shopping District
-      { lat: 19.2380, lng: 73.1340, weight: 0.5 }, // Residential Area
-      { lat: 19.2410, lng: 73.1280, weight: 0.4 }  // Business District
+      { lat: 19.2403, lng: 73.1305, weight: 0.8, label: 'Kalyan Station' },
+      { lat: 19.2350, lng: 73.1290, weight: 0.6, label: 'Market Area' },
+      { lat: 19.2420, lng: 73.1320, weight: 0.7, label: 'Shopping District' },
+      { lat: 19.2380, lng: 73.1340, weight: 0.5, label: 'Residential Area' },
+      { lat: 19.2410, lng: 73.1280, weight: 0.4, label: 'Business District' }
     ]
   }
 };
 
-export function MapView() {
-  const mapRefs = {
-    Borivali: useRef<HTMLDivElement>(null),
-    Thane: useRef<HTMLDivElement>(null),
-    Kalyan: useRef<HTMLDivElement>(null)
-  };
-  const [mapsLoaded, setMapsLoaded] = useState(false);
+type City = keyof typeof cityData;
+const cities = Object.keys(cityData) as City[];
 
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyDPV8Y1PIXOmYfzu38u1fyyWE3UPBETf8U&libraries=visualization&callback=initMap`;
-    script.async = true;
-    script.defer = true;
-
-    window.initMap = () => {
-      Object.entries(cityData).forEach(([city, data]) => {
-        const mapRef = mapRefs[city as keyof typeof mapRefs];
-        if (!mapRef.current) return;
-
-        const map = new window.google.maps.Map(mapRef.current, {
-          zoom: 14,
-          center: data.center,
-          mapTypeId: 'roadmap'
-        });
-
-        // Add Traffic Layer
-        const trafficLayer = new window.google.maps.TrafficLayer();
-        trafficLayer.setMap(map);
-
-        // Add Heatmap
-        const heatmapData = data.heatmapData.map(point => ({
-          location: new window.google.maps.LatLng(point.lat, point.lng),
-          weight: point.weight
-        }));
-
-        const heatmap = new window.google.maps.visualization.HeatmapLayer({
-          data: heatmapData.map(point => point.location),
-          radius: 30,
-          opacity: 0.7
-        });
-        heatmap.setMap(map);
-      });
-
-      setMapsLoaded(true);
-    };
-
-    document.head.appendChild(script);
-
-    return () => {
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
-      window.initMap = () => {};
-    };
-  }, []);
+function DistrictMap({ city, compact }: { city: City; compact: boolean }) {
+  const { center, heatmapData } = cityData[city];
+  const [offline, setOffline] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const points = compact ? heatmapData.slice(0, 3) : heatmapData;
 
   return (
-    <div className="space-y-6">
-      {Object.keys(cityData).map(city => (
-        <Card key={city} className="p-6">
-          <h2 className="text-xl font-semibold mb-4">Real-Time Traffic & Crowd Analytics for {city}</h2>
-          <div
-            ref={mapRefs[city as keyof typeof mapRefs]}
-            className="h-[400px] w-full rounded-lg overflow-hidden"
-          />
-        </Card>
-      ))}
-
-      {!mapsLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-          <div className="text-lg">Loading maps...</div>
+    <div className="relative isolate">
+      <MapContainer
+        center={[center.lat, center.lng]}
+        zoom={compact ? 14 : 15}
+        scrollWheelZoom={false}
+        zoomControl={!compact}
+        className={compact ? 'h-[200px] rounded-lg' : 'h-[400px] rounded-lg'}
+      >
+        <TileLayer
+          key={attempt}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          eventHandlers={{
+            tileerror: () => setOffline(true),
+            tileload: () => setOffline(false),
+          }}
+        />
+        {points.map(({ lat, lng, weight, label }) => (
+          <CircleMarker
+            key={label}
+            center={[lat, lng]}
+            radius={(compact ? 12 : 22) * weight}
+            pathOptions={{ color: '#fff', weight: 2, fillOpacity: 0.8,
+              fillColor: weight >= 0.8 ? '#dc2626' : weight >= 0.6 ? '#d97706' : '#0f766e' }}
+          >
+            <Tooltip>{label} · {Math.round(weight * 100)}/100</Tooltip>
+          </CircleMarker>
+        ))}
+      </MapContainer>
+      {offline && (
+        <div role="status" className="mt-2 text-sm">
+          Map tiles unavailable.{' '}
+          <button className="underline" onClick={() => { setOffline(false); setAttempt(n => n + 1); }}>
+            Retry
+          </button>
+          <ul>{points.map(point => <li key={point.label}>{point.label} · {Math.round(point.weight * 100)}/100</li>)}</ul>
         </div>
       )}
     </div>
+  );
+}
+
+export function MapView({ compact = false }: { compact?: boolean }) {
+  const { selectedCity } = useCity();
+  const ordered = [...cities].sort((a, b) => Number(b === selectedCity) - Number(a === selectedCity));
+  return (
+    <section className="min-w-0 space-y-4">
+      <header>
+        <h2 className="text-lg font-semibold">Crowd intensity</h2>
+        <p className="text-sm text-gray-500">Sample locations · Larger circles indicate busier areas.</p>
+      </header>
+      <div className={compact ? 'grid gap-3 xl:grid-cols-3' : 'space-y-6'}>
+        {ordered.map(city => (
+          <Card key={city} className={`min-w-0 p-3 ${selectedCity === city ? 'ring-2 ring-primary' : ''}`}>
+            <h3 className="mb-2 font-semibold">{city}</h3>
+            <DistrictMap city={city} compact={compact} />
+          </Card>
+        ))}
+      </div>
+    </section>
   );
 }

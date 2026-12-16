@@ -26,7 +26,11 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 };
 
 // Simulated database
-let users: DbUser[] = [];
+const users: DbUser[] = [];
+
+function publicUser({ id, email, displayName, userName, preferences, createdAt }: DbUser): User {
+  return { id, email, displayName, userName, preferences, createdAt };
+}
 
 // Helper function to hash password (in a real app, use bcrypt or similar)
 const hashPassword = (password: string): string => {
@@ -58,8 +62,7 @@ export const authService = {
     users.push(newUser);
 
     // Return user without password
-    const { password: _, ...user } = newUser;
-    return user;
+    return publicUser(newUser);
   },
 
   async login(email: string, password: string): Promise<User> {
@@ -75,8 +78,7 @@ export const authService = {
     }
 
     // Return user without password
-    const { password: _, ...userWithoutPassword } = user;
-    return userWithoutPassword;
+    return publicUser(user);
   },
 
   async getCurrentUser(): Promise<User | null> {
@@ -102,8 +104,7 @@ export const authService = {
     };
 
     users[userIndex] = updatedUser;
-    const { password: _, ...userWithoutPassword } = updatedUser;
-    return userWithoutPassword;
+    return publicUser(updatedUser);
   },
 
   async logout(): Promise<void> {
