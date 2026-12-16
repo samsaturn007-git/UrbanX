@@ -1,54 +1,45 @@
-# React + TypeScript + Vite
+# UrbanX
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+UrbanX brings traffic, parking, street lighting and air quality into a single dashboard for the Mumbai metropolitan area.
 
-Currently, two official plugins are available:
+![Traffic analytics for Borivali, with hourly traffic volume, congestion, speed and vehicle count](docs/screenshots/analytics.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The traffic chart shows two rush-hour peaks. The summary above it describes current conditions. Change the area in the sidebar to move between Borivali, Thane and Kalyan.
 
-## Expanding the ESLint configuration
+## From a trend to an incident
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Open **Alerts** to filter the incident list by category and severity. The frequency chart covers the last 24 hours. Each entry below it gives the location and age of the report.
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+![Alerts view with severity filters, response time, the daily frequency chart and a traffic incident](docs/screenshots/alerts.png)
+
+### Local routes
+
+| View | What to look for |
+| --- | --- |
+| [Dashboard](http://localhost:5173/dashboard) | Street lights, parking occupancy, traffic and air quality |
+| [Traffic](http://localhost:5173/analytics?section=traffic) | Hourly flow and current speed |
+| [Parking](http://localhost:5173/analytics?section=parking) | Available spaces and occupancy over time |
+| [Alerts](http://localhost:5173/alerts) | Incident filters and response times |
+
+The analytics tab is part of the URL. You can bookmark a view or change `section` to `lights`, `environmental` or `security`.
+
+## Start the dashboard
+
+Use Node.js and npm. The Vite development server runs the interface without a separate backend.
+
+```sh
+git clone https://github.com/samsaturn007-git/UrbanX.git
+cd UrbanX
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open the address Vite prints. The links above assume port 5173. [Development mode](src/components/auth/ProtectedRoute.tsx) opens the dashboard directly. No registration is required. Initial loading can take a while because the browser trains the air quality predictor on startup.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Data and implementation
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
-```
+- **Interface** · React 18, TypeScript, React Router and Tailwind CSS. [CityContext](src/contexts/CityContext.tsx) holds the selected area.
+- **Charts** · [Analytics panels](src/components/analytics/) use Nivo. Traffic, parking and alert values include generated examples.
+- **Air quality** · The [AQI service](src/services/aqi.ts) requests station data and falls back to sample readings. The [TensorFlow.js predictor](src/services/ml/aqi_predictor.ts) trains on generated history.
+
+Use this as a dashboard prototype. The map depends on external Google Maps services. If the heatmap fails to load, open Analytics or Alerts directly. Both views work independently of the map.
