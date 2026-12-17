@@ -6,6 +6,12 @@ UrbanX brings traffic, parking, street lighting and air quality into a single da
 
 The traffic chart shows two rush-hour peaks. The summary above it describes current conditions. Change the area in the sidebar to move between Borivali, Thane and Kalyan.
 
+## Compare two districts
+
+Choose Borivali, note the hour of peak traffic, then switch to Thane and compare the same time window. Open the [district maps](#district-maps) to see how the location list follows the selection. This is a quick way to explore how the [shared area state](src/contexts/CityContext.tsx) connects multiple views.
+
+The dashboard uses sample data for this walkthrough. A change in the chart demonstrates the interaction and does not establish actual traffic conditions.
+
 ## From a trend to an incident
 
 Open **Alerts** to filter the incident list by category and severity. The frequency chart covers the last 24 hours. Each entry below it gives the location and age of the report.
